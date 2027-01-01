@@ -1,0 +1,40 @@
+
+name: Build NIGHT SHIFT Android APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract Godot project
+        run: |
+          unzip -o night-shift.zip -d extracted
+          PROJECT_DIR=$(find extracted -name project.godot -printf '%h\n' | head -n 1)
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+
+      - name: Install Godot
+        run: |
+          wget -q https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip
+          unzip -q Godot_v4.4.1-stable_linux.x86_64.zip
+          chmod +x Godot_v4.4.1-stable_linux.x86_64
+
+      - name: Import project
+        run: |
+          ./Godot_v4.4.1-stable_linux.x86_64 --headless --editor --path "$PROJECT_DIR" --quit
+
+      - name: Build APK
+        run: |
+          mkdir -p build
+          ./Godot_v4.4.1-stable_linux.x86_64 --headless --path "$PROJECT_DIR" --export-debug "Android" build/NIGHT_SHIFT.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: NIGHT-SHIFT-APK
+          path: build/NIGHT_SHIFT.apk
