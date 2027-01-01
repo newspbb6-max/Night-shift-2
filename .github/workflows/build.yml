@@ -14,7 +14,7 @@ jobs:
 
       - name: Extract Godot project
         run: |
-          unzip -o night-shift.zip -d extracted
+          unzip -o "Night shift.zip" -d extracted
           PROJECT_DIR=$(find extracted -name project.godot -printf '%h\n' | head -n 1)
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
