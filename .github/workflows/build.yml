@@ -18,11 +18,39 @@ jobs:
           PROJECT_DIR=$(find extracted -name project.godot -printf '%h\n' | head -n 1)
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
-      - name: Install Godot
+      - name: Install Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android packages
+        run: |
+          sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;23.2.8568313" "cmake;3.10.2.4988404"
+
+      - name: Install Godot and export templates
         run: |
           wget -q https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip
           unzip -q Godot_v4.4.1-stable_linux.x86_64.zip
           chmod +x Godot_v4.4.1-stable_linux.x86_64
+          wget -q https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_export_templates.tpz
+          mkdir -p ~/.local/share/godot/export_templates/4.4.1.stable
+          unzip -q Godot_v4.4.1-stable_export_templates.tpz -d templates
+          cp -a templates/templates/. ~/.local/share/godot/export_templates/4.4.1.stable/
+
+      - name: Configure Android paths
+        run: |
+          mkdir -p ~/.config/godot
+          cat > ~/.config/godot/editor_settings-4.tres <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          EOF
 
       - name: Import project
         run: |
@@ -32,9 +60,11 @@ jobs:
         run: |
           mkdir -p build
           ./Godot_v4.4.1-stable_linux.x86_64 --headless --path "$PROJECT_DIR" --export-debug "Android" build/NIGHT_SHIFT.apk
+          test -s build/NIGHT_SHIFT.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: NIGHT-SHIFT-APK
           path: build/NIGHT_SHIFT.apk
+
