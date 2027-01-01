@@ -29,7 +29,8 @@ jobs:
 
       - name: Install Android packages
         run: |
-          sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;23.2.8568313" "cmake;3.10.2.4988404"
+          yes | sdkmanager --licenses
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;23.2.8568313" "cmake;3.10.2.4988404"
 
       - name: Install Godot and export templates
         run: |
@@ -67,4 +68,3 @@ jobs:
         with:
           name: NIGHT-SHIFT-APK
           path: build/NIGHT_SHIFT.apk
-
