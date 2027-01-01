@@ -3,6 +3,9 @@ name: Build NIGHT SHIFT Android APK
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
 
 jobs:
   build:
@@ -16,6 +19,10 @@ jobs:
         run: |
           unzip -o "NightShift.zip" -d extracted
           PROJECT_DIR=$(find extracted -name project.godot -printf '%h\n' | head -n 1)
+          if [ -z "$PROJECT_DIR" ]; then
+            echo "ERROR: project.godot was not found inside NightShift.zip"
+            exit 1
+          fi
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
       - name: Install Java
@@ -59,9 +66,9 @@ jobs:
 
       - name: Build APK
         run: |
-          mkdir -p build
-          ./Godot_v4.4.1-stable_linux.x86_64 --headless --path "$PROJECT_DIR" --export-debug "Android" build/NIGHT_SHIFT.apk
-          test -s build/NIGHT_SHIFT.apk
+          mkdir -p "$GITHUB_WORKSPACE/build"
+          ./Godot_v4.4.1-stable_linux.x86_64 --headless --path "$PROJECT_DIR" --export-debug "Android" "$GITHUB_WORKSPACE/build/NIGHT_SHIFT.apk"
+          test -s "$GITHUB_WORKSPACE/build/NIGHT_SHIFT.apk"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
